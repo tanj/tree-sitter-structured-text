@@ -509,7 +509,8 @@ export default grammar({
     unary_expression: $ => prec(6, choice(
       seq('NOT', $._expression),
       seq('+', $._expression),
-      seq('-', $._expression)
+      seq('-', $._expression),
+      seq($.variable, '^')
     )),
 
     binary_expression: $ => choice(
@@ -546,6 +547,7 @@ export default grammar({
 
     call_expression: $ => seq(
       field('functionName', choice($.builtin_function, $.builtin_variable, $.identifier)),
+      optional("^"),
       optional($.index), // Only for function block instances
       '(',
       commaSep(field('input', choice($.parameter_assignment, $._expression))), // Function calls have ordered lists allowing expressions
@@ -568,7 +570,8 @@ export default grammar({
     */
 
     variable: $ => seq(
-      field('name', $.identifier),
+      field('name', choice($.identifier, $.builtin_variable)),
+      optional("^"),
       optional($.index),
       optional($.structure_member)
     ),
